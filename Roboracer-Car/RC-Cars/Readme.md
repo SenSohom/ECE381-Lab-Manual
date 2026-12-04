@@ -12,14 +12,14 @@ This page is for the cars whose account starts with **`rc`**. For the `ece381-�
 
 Your instructor tells you **which car** and its **password**.
 
-| Car | Account | Car name (cable or Wi‑Fi) | Address over Wi‑Fi `UNICS_5G` |
-|---|---|---|---|
-| rc4 | `rc4` | `rc4.local` | from your instructor |
-| rc5 | `rc5` | `rc5.local` | `192.168.0.231` |
-| rc6 | `rc6` | `rc6.local` | `192.168.0.207` |
+| Car | Account | Car name |
+|---|---|---|
+| rc4 | `rc4` | `rc4.local` |
+| rc5 | `rc5` | `rc5.local` |
+| rc6 | `rc6` | `rc6.local` |
 
 Over the USB‑C cable every car's address is `192.168.55.1`. The app opens at **http://localhost:8765** in your
-browser.
+browser, whichever way you connect.
 
 You need a terminal on your laptop: **PowerShell** on Windows, **Terminal** on macOS or Linux.
 
@@ -37,10 +37,11 @@ You need a terminal on your laptop: **PowerShell** on Windows, **Terminal** on m
 
 ## 2. Connect your laptop
 
-Connect your laptop to the car in one of two ways:
+Connect your laptop to the car in one of two ways. Everything after this step is the same for both.
 
 - **USB‑C cable** from your laptop to the Jetson, or
-- **Wi‑Fi**: join the network **`UNICS_5G`**.
+- **Wi‑Fi**: the car and your laptop on the **same Wi‑Fi network**. The first time on a network, put the car on
+  it ([below](#put-the-car-on-your-wi-fi)).
 
 Collecting and training work either way. To let the car drive on the track, use **Wi‑Fi**: unplugging the
 cable ends the connection, and that stops the app and the car.
@@ -59,11 +60,35 @@ ssh -L 8765:localhost:8765 rc5@rc5.local
 ```
 
 If it says `Could not resolve hostname`, use the car's address instead of the name: `192.168.55.1` over the
-cable, or the Wi‑Fi address from the table.
+cable, or the Wi‑Fi address from `hostname -I` ([below](#put-the-car-on-your-wi-fi)).
 
 - The first time, it asks `Are you sure you want to continue connecting?`. Type `yes`.
 - Type the password and press Enter. Nothing shows while you type: that is normal.
 - You are in when the prompt shows your car, e.g. `rc5@rc5:~$`.
+
+### Put the car on your Wi-Fi
+
+Once per Wi‑Fi network; the car remembers it.
+
+1. Connect with the **USB‑C cable** and log in (the command above, with `rc5.local` or `192.168.55.1`).
+2. Put the car on the network (with its name and password; keep the quotes):
+
+   ```
+   sudo nmcli device wifi connect "NETWORK-NAME" password "WIFI-PASSWORD"
+   ```
+
+   `sudo` asks for the car's password first.
+3. Check it and note the car's Wi‑Fi address, the **first** address shown:
+
+   ```
+   hostname -I
+   ```
+
+4. Type `exit`, unplug the cable, connect your laptop to the same Wi‑Fi, and log in again with the car's name
+   (or that address).
+
+Some networks don't let laptops reach other devices (campus networks such as eduroam or NJITsecure often
+don't). Then `ssh` times out over Wi‑Fi: use another network, e.g. a phone hotspot or the lab's own router.
 
 ## 3. Start the app
 
@@ -108,14 +133,14 @@ scp -r rc5@rc5.local:jetracer/notebooks .
 
 | You see | What to do |
 |---|---|
-| `Could not resolve hostname` | Use the address instead of the name: `192.168.55.1` over the cable, or the Wi‑Fi address from the table. |
-| `Connection timed out` or `No route to host` | Is the cable plugged in, or your laptop on `UNICS_5G`? Is the car on? Wait a minute after turning it on. |
+| `Could not resolve hostname` | Use the address instead of the name: `192.168.55.1` over the cable, or the car's Wi‑Fi address (`hostname -I`, [above](#put-the-car-on-your-wi-fi)). |
+| `Connection timed out` or `No route to host` | Is the cable plugged in, or are the car and your laptop on the same Wi‑Fi? Is the car on? Wait a minute after turning it on. Over Wi‑Fi: the network may block devices from reaching each other ([above](#put-the-car-on-your-wi-fi)). |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` | Over the cable every car is `192.168.55.1`, so this happens after using another car. Run `ssh-keygen -R 192.168.55.1`, then connect again. |
 | `Permission denied` | Wrong password or account. |
 | The browser can't reach the page, and the terminal shows `connect failed: Connection refused` | The app isn't running yet. Run `jetracer-car` and wait for "running". |
 | `The JetRacer app is already running` | A teammate (or an old session) already started it. Just open the page. |
 | `Address already in use` when you connect | Another terminal on your laptop is already connected with `-L 8765`. Close it, then connect again. |
-| The car card shows a red dot at the camera | The USB camera is unplugged or loose. Tell your instructor. |
+| The car card shows a red dot at the camera | The camera is unplugged or its cable is loose. Tell your instructor. |
 | The car card shows `servo driver not found` | A loose wire between the Jetson and the servo board. Tell your instructor. |
 | The wheels don't turn | Is the ESC on and the battery charged? Try a higher Top speed or Speed. |
 | `Lost contact with the car` | The connection dropped (Wi‑Fi, or the cable was unplugged) or the app stopped. Connect again and run `jetracer-car`. |
